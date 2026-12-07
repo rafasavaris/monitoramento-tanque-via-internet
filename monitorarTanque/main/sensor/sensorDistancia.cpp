@@ -101,3 +101,41 @@ float SensorDistancia::getDist()
 
     return 0.0f;
 }
+
+float SensorDistancia::getDistFiltrada()
+{
+    const int N = 17;
+    float medidas[N];
+    int validas = 0;
+
+    for (int i = 0; i < N; i++) {
+        float distancia = getDist();
+
+        if (distancia > 0.0f) {
+            medidas[validas] = distancia;
+            validas++;
+        }
+
+        vTaskDelay(pdMS_TO_TICKS(60));
+    }
+
+    if (validas == 0) {
+        return -1.0f;
+    }
+
+    for (int i = 0; i < validas - 1; i++) {
+        for (int j = i + 1; j < validas; j++) {
+            if (medidas[i] > medidas[j]) {
+                float temp = medidas[i];
+                medidas[i] = medidas[j];
+                medidas[j] = temp;
+            }
+        }
+    }
+
+    if (validas % 2 == 1) {
+        return medidas[validas / 2];
+    }
+
+    return (medidas[validas / 2 - 1] + medidas[validas / 2]) / 2.0f;
+}

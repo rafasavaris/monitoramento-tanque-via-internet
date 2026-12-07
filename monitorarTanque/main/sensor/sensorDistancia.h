@@ -16,6 +16,7 @@ class SensorDistancia {
     public:
         SensorDistancia(int trig, int echo);
         float getDist();
+        float getDistFiltrada();
 };
 
 #endif

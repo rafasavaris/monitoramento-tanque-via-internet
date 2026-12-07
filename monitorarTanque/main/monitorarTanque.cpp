@@ -14,8 +14,9 @@
 #define GPIO_ECHO 22
 
 #define BROKER "mqtt://broker.emqx.io:1883"
-#define TOPICO_COMANDOS "grupo_rm"
-#define TOPICO_TANQUE "grupo_rm"
+
+#define TOPICO_COMANDOS "grupo_rm_comandos"
+#define TOPICO_TANQUE "grupo_rm_tanque"
 
 SensorDistancia* meuSensor;
 Tanque* meuTanque;
@@ -26,14 +27,14 @@ void minhaFuncao(const char* mensagem)
     char buffer[100];
 
     if (strcmp(mensagem, "leia distancia") == 0) {
-        float distancia = meuSensor->getDist();
+        float distancia = meuSensor->getDistFiltrada();
 
         snprintf(buffer, sizeof(buffer), "%.2f", distancia);
         meuMqtt->pub(TOPICO_TANQUE, buffer);
     }
 
     else if (strcmp(mensagem, "leia altura") == 0) {
-        float distancia = meuSensor->getDist();
+        float distancia = meuSensor->getDistFiltrada();
         float altura = meuTanque->getAlturaColuna(distancia);
 
         if (altura < 0) {
@@ -46,7 +47,7 @@ void minhaFuncao(const char* mensagem)
     }
 
     else if (strcmp(mensagem, "leia litros") == 0) {
-        float distancia = meuSensor->getDist();
+        float distancia = meuSensor->getDistFiltrada();
         float litros = meuTanque->getLitros(distancia);
 
         if (litros < 0) {
@@ -67,18 +68,18 @@ void minhaFuncao(const char* mensagem)
 extern "C" void app_main()
 {
     printf("1 - Inicializando sensor\n");
-
     SensorDistancia sensor(GPIO_TRIG, GPIO_ECHO);
     meuSensor = &sensor;
 
     printf("2 - Criando WiFi\n");
-    WIFI meuWifi("teste_planta_piloto", "12701@LPA");
+    WIFI meuWifi("LIA", "#w1f1L1@");
+
     printf("3 - Iniciando WiFi\n");
     meuWifi.iniciar();
     printf("4 - WiFi conectado!\n");
 
     printf("5 - Criando tanque\n");
-    Tanque tanque(9.0f, 113.1f);
+    Tanque tanque(10.09f, 246.5f);
     meuTanque = &tanque;
 
     printf("6 - Inicializando MQTT\n");
