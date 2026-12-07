@@ -1,3 +1,4 @@
+```cpp
 #include <stdio.h>
 #include <string.h>
 
@@ -29,31 +30,37 @@ void minhaFuncao(const char* mensagem)
     if (strcmp(mensagem, "leia distancia") == 0) {
         float distancia = meuSensor->getDistFiltrada();
 
+        if (distancia < 0) {
+            printf("Erro na leitura do sensor!\n");
+            return;
+        }
+
         snprintf(buffer, sizeof(buffer), "%.2f", distancia);
         meuMqtt->pub(TOPICO_TANQUE, buffer);
     }
 
     else if (strcmp(mensagem, "leia altura") == 0) {
         float distancia = meuSensor->getDistFiltrada();
-        float altura = meuTanque->getAlturaColuna(distancia);
 
-        if (altura < 0) {
+        if (distancia < 0) {
             printf("Erro na leitura do sensor!\n");
             return;
         }
 
+        float altura = meuTanque->getAlturaColuna(distancia);
         snprintf(buffer, sizeof(buffer), "%.2f", altura);
         meuMqtt->pub(TOPICO_TANQUE, buffer);
     }
 
     else if (strcmp(mensagem, "leia litros") == 0) {
         float distancia = meuSensor->getDistFiltrada();
-        float litros = meuTanque->getLitros(distancia);
 
-        if (litros < 0) {
-            printf("Erro no calculo do volume!\n");
+        if (distancia < 0) {
+            printf("Erro na leitura do sensor!\n");
             return;
         }
+
+        float litros = meuTanque->getLitros(distancia);
 
         snprintf(buffer, sizeof(buffer), "%.2f", litros);
         meuMqtt->pub(TOPICO_TANQUE, buffer);
@@ -64,31 +71,36 @@ void minhaFuncao(const char* mensagem)
     }
 }
 
-
 extern "C" void app_main()
 {
     printf("1 - Inicializando sensor\n");
     SensorDistancia sensor(GPIO_TRIG, GPIO_ECHO);
     meuSensor = &sensor;
 
-    printf("2 - Criando WiFi\n");
+    printf("\n2 - Criando WiFi\n");
+
     WIFI meuWifi("LIA", "#w1f1L1@");
 
-    printf("3 - Iniciando WiFi\n");
-    meuWifi.iniciar();
-    printf("4 - WiFi conectado!\n");
+    printf("\n3 - Iniciando WiFi\n");
 
-    printf("5 - Criando tanque\n");
+    meuWifi.iniciar();
+
+    printf("\n4 - WiFi conectado!\n");
+
+    printf("\n5 - Criando tanque\n");
+
     Tanque tanque(10.09f, 246.5f);
     meuTanque = &tanque;
 
-    printf("6 - Inicializando MQTT\n");
+    printf("\n6 - Inicializando MQTT\n");
+
     MQTT mqtt(BROKER);
     meuMqtt = &mqtt;
 
     mqtt.subHandler(minhaFuncao);
     mqtt.sub(TOPICO_COMANDOS);
-    printf("7 - MQTT conectado!\n");
+
+    printf("\n7 - MQTT conectado!\n");
 
     while (1) {
         delay_ms(500);
